@@ -29,19 +29,21 @@ BUNDLE = os.path.join("build", "rules.ndjson")
 INTERVAL_MIN, LOOKBACK_MIN = 5, 5          # run every 5 min, look back 10 min
 SEVERITY = {"informational": "low", "low": "low", "medium": "medium", "high": "high", "critical": "critical"}
 READ_ONLY = ("id", "immutable", "output_index", "throttle")   # export-only fields; not for import
-
+ENABLED_STATUSES = {"test", "stable"}   # experimental and deprecated rules deploy disabled
 
 def build_bundle() -> list[dict]:
     backend = LuceneBackend(processing_pipeline=ecs_windows(),
                             index_names=["logs-*"], schedule_interval=INTERVAL_MIN)
     collection = SigmaCollection.load_ruleset([RULES_DIR])
     rules = backend.convert(collection, output_format="siem_rule_ndjson")
+    status = {str(r.id): (r.status.name.lower() if r.status else "experimental") for r in collection.rules}
     for r in rules:
         r["name"] = r["name"].removeprefix("SIGMA - ")
         r["severity"] = SEVERITY.get(r["severity"], "low")
         r["from"] = f"now-{INTERVAL_MIN + LOOKBACK_MIN}m"
         r["meta"] = {"from": f"{LOOKBACK_MIN}m"}
         r["tags"] = sorted(set(r["tags"]) | {"detection-lab", "sigma"})
+        r["enabled"] = status[r["rule_id"]] in ENABLED_STATUSES
         for key in READ_ONLY:
             r.pop(key, None)
     return rules
@@ -59,7 +61,7 @@ def main() -> int:
             f.write(json.dumps(r) + "\n")
     print(f"Built {len(rules)} rule(s) into {BUNDLE}:")
     for r in rules:
-        print(f"  {r['rule_id']}  {r['severity']:<8}  {r['name']}")
+        print(f"  {r['rule_id']}  {r['severity']:<8}  {'enabled' if r['enabled'] else 'disabled':<8}  {r['name']}")
     if args.dry_run:
         return 0
 
