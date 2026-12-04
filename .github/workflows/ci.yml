@@ -47,6 +47,9 @@ jobs:
       - name: Convert rules to Lucene
         run: uv run sigma convert -t lucene -p ecs_windows rules/
 
+      - name: Build Kibana rule bundle
+        run: uv run pipelines/deploy.py --dry-run
+
       - name: Replay rules against fixtures
         run: uv run pipelines/replay.py
       
