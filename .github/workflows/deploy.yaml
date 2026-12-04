@@ -1,10 +1,20 @@
 name: Deploy
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "rules/**"
+      - "pipelines/deploy.py"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -15,6 +25,14 @@ jobs:
       - name: Check out repo
         uses: actions/checkout@v6
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
       - name: Join tailnet
         uses: tailscale/github-action@v4
         with:
@@ -22,7 +40,8 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
-      - name: Reach Kibana
-        run: curl --silent --fail --max-time 20 "$KIBANA_URL/api/status" | head -c 300
+      - name: Deploy rules to Kibana
+        run: uv run pipelines/deploy.py
         env:
-          KIBANA_URL: ${{ vars.KIBANA_URL }}
+          KIBANA_URL: ${{ secrets.KIBANA_URL }}
+          KIBANA_API_KEY: ${{ secrets.KIBANA_API_KEY }}
