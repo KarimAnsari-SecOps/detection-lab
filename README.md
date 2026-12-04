@@ -81,7 +81,7 @@ uv run pipelines/export_fixtures.py --query 'event.code:4624 AND winlog.event_da
 
 | Rule | Technique | Status |
 |---|---|---|
-| [Non-admin user network logon to domain controller](rules/lateral_movement/non_admin_dc_logon.yml) | [T1021](https://attack.mitre.org/techniques/T1021/) Remote Services | experimental, fixtures captured |
+| [Non-admin user network logon to domain controller](rules/lateral_movement/non_admin_dc_logon.yml) | [T1021](https://attack.mitre.org/techniques/T1021/) Remote Services | experimental, deployed disabled |
 
 ## Status
 
@@ -106,6 +106,7 @@ Things that cost real time and are now encoded in the rules, scripts or workflow
 - Fleet Server must share Elasticsearch's network namespace in Compose, and agents must be assigned an output that resolves from the range, not the Compose-internal hostname. Healthy agents with no data means the wrong output.
 - pySigma 1.5.x's ATT&CK tag validator compares Sigma tactic tags (`lateral_movement`) against STIX shortnames (`lateral-movement`) and rejects every multi-word tactic; it is excluded in CI with a comment explaining why.
 - Elastic API keys: authenticate with the `encoded` value from the create response, not `api_key` or `id`.
+- Network logons (4624 type 3) to a domain controller by ordinary users are routine: every workstation sign-in reads Group Policy from `SYSVOL` as that user. The first rule therefore fires on normal domain activity and is kept deployed but disabled as a documented tripwire. Its successors look at *what* was touched (event 5140 share access) and at the source (Sysmon process creation on the workstation).
 
 ## Security posture
 
