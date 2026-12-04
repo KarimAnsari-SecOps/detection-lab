@@ -89,10 +89,10 @@ uv run pipelines/export_fixtures.py --query 'event.code:4624 AND winlog.event_da
 - [x] SIEM: Elasticsearch, Kibana, Fleet Server; zero inbound, Tailscale only; TLS from the stack CA
 - [x] First rule with attack and benign fixtures captured from real events
 - [x] CI: validate and convert every rule on every pull request
-- [ ] CI: Elasticsearch service container and fixture replay with assertions
-- [ ] Production field-mapping snapshot so CI queries the same field types as Kibana
+- [x] CI: Elasticsearch service container and fixture replay with assertions
+- [x] Production field-mapping snapshot so CI queries the same field types as Kibana
 - [ ] GitHub App identity for automation (Contents and Pull requests only)
-- [ ] Protected `production` environment, Tailscale-joined runner, deploy to the Kibana rules API
+- [x] Protected `production` environment, Tailscale-joined runner, deploy to the Kibana rules API
 - [ ] Infrastructure as code for the range and SIEM
 - [ ] MCP server exposing stimulus, export and replay as tools; agents that draft rules and open PRs
 
